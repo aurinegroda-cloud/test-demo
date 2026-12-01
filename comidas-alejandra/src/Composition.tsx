@@ -92,15 +92,20 @@ const carneYSfijas: Props = {
 };
 
 const FPS = 30;
-const INTRO = 150;
-const MENU_BASE = 60;
-const POR_PRODUCTO = 60;
-const DELIVERY = 100;
-const CIERRE = 160;
+// 15 segundos en total: 105 + 165 + 70 + 110 = 450 frames
+const INTRO = 105;
+const MENU = 165;
+const MENU_BASE = 30;
+const MENU_FINAL = 25;
+const DELIVERY = 70;
+const CIERRE = 110;
 
-const durMenu = (p: Props) =>
-  MENU_BASE + POR_PRODUCTO * p.productos.length + 30;
-const duracionTotal = (p: Props) => INTRO + durMenu(p) + DELIVERY + CIERRE;
+/** Frames entre producto y producto, para que el menú siempre dure lo mismo. */
+const porProducto = (p: Props) =>
+  Math.floor((MENU - MENU_BASE - MENU_FINAL) / p.productos.length);
+
+const durMenu = () => MENU;
+const duracionTotal = () => INTRO + durMenu() + DELIVERY + CIERRE;
 
 export const MyComposition = () => {
   return (
@@ -108,26 +113,20 @@ export const MyComposition = () => {
       <Composition
         id="MenuCompleto"
         component={ComidasAlejandra}
-        durationInFrames={duracionTotal(menuCompleto)}
+        durationInFrames={duracionTotal()}
         fps={FPS}
         width={1080}
         height={1920}
         defaultProps={menuCompleto}
-        calculateMetadata={({ props }) => ({
-          durationInFrames: duracionTotal(props),
-        })}
       />
       <Composition
         id="CarneYSfijas"
         component={ComidasAlejandra}
-        durationInFrames={duracionTotal(carneYSfijas)}
+        durationInFrames={duracionTotal()}
         fps={FPS}
         width={1080}
         height={1920}
         defaultProps={carneYSfijas}
-        calculateMetadata={({ props }) => ({
-          durationInFrames: duracionTotal(props),
-        })}
       />
     </>
   );
@@ -385,7 +384,7 @@ const Corona: React.FC<{ R: number; delay?: number }> = ({ R, delay = 0 }) => {
     for (let i = 0; i < N; i++) {
       const th = ((i + anillo * 0.33) / N) * Math.PI * 2;
       const rr = R + [-16, 12, 36][anillo];
-      const d = delay + i * 0.8 + anillo * 5;
+      const d = delay + i * 0.5 + anillo * 4;
       const s = spring({
         frame: frame - d,
         fps,
@@ -406,7 +405,7 @@ const Corona: React.FC<{ R: number; delay?: number }> = ({ R, delay = 0 }) => {
   for (let i = 0; i < 9; i++) {
     const th = (i / 9) * Math.PI * 2 + 0.3;
     const s = spring({
-      frame: frame - delay - 22 - i * 2,
+      frame: frame - delay - 16 - i * 1.5,
       fps,
       config: { damping: 9, stiffness: 180 },
     });
@@ -424,7 +423,7 @@ const Corona: React.FC<{ R: number; delay?: number }> = ({ R, delay = 0 }) => {
     const th = (i / 28) * Math.PI * 2;
     const rr = R + (i % 2 ? 30 : -6);
     const tw = 0.5 + 0.5 * Math.sin(frame / 4 + i * 1.7);
-    const ap = interpolate(frame, [delay + 30, delay + 45], [0, 1], {
+    const ap = interpolate(frame, [delay + 22, delay + 34], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
@@ -448,18 +447,18 @@ const Corona: React.FC<{ R: number; delay?: number }> = ({ R, delay = 0 }) => {
     );
   }
   const circ = 2 * Math.PI * (R - 75);
-  const dibujo = interpolate(frame, [delay + 8, delay + 45], [0, 1], {
+  const dibujo = interpolate(frame, [delay + 5, delay + 32], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
   });
   const gorro = spring({
-    frame: frame - delay - 38,
+    frame: frame - delay - 26,
     fps,
     config: { damping: 10, stiffness: 120 },
   });
   const mono = spring({
-    frame: frame - delay - 46,
+    frame: frame - delay - 32,
     fps,
     config: { damping: 8, stiffness: 200 },
   });
@@ -675,14 +674,14 @@ const Logo: React.FC<{ p: Props; delay: number; cy: number; R: number }> = ({
   R,
 }) => {
   const frame = useCurrentFrame();
-  const revela = interpolate(frame, [delay + 45, delay + 80], [0, 100], {
+  const revela = interpolate(frame, [delay + 30, delay + 58], [0, 100], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.quad),
   });
-  const cel = useFade(delay + 78);
-  const barrio = useFade(delay + 90);
-  const corazon = useSpring(delay + 70, 8, 200);
+  const cel = useFade(delay + 52, 14);
+  const barrio = useFade(delay + 60, 14);
+  const corazon = useSpring(delay + 50, 8, 200);
   return (
     <>
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
@@ -754,7 +753,7 @@ const Logo: React.FC<{ p: Props; delay: number; cy: number; R: number }> = ({
 };
 
 const EscenaIntro: React.FC<{ p: Props }> = ({ p }) => {
-  const hoy = useSpring(100, 10, 150);
+  const hoy = useSpring(68, 10, 160);
   return (
     <Escena dur={INTRO}>
       <Logo p={p} delay={0} cy={820} R={420} />
@@ -782,8 +781,8 @@ const ItemMenu: React.FC<{ prod: Producto; delay: number }> = ({
 }) => {
   const frame = useCurrentFrame();
   const nombre = useSpring(delay, 16, 120);
-  const precio = useSpring(delay + 12, 9, 200);
-  const brillo = interpolate(frame, [delay + 12, delay + 40], [0, 1], {
+  const precio = useSpring(delay + 9, 9, 200);
+  const brillo = interpolate(frame, [delay + 9, delay + 34], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -791,7 +790,7 @@ const ItemMenu: React.FC<{ prod: Producto; delay: number }> = ({
     <div
       style={{ position: "relative", textAlign: "center", marginBottom: 44 }}
     >
-      <Destellos delay={delay + 12} />
+      <Destellos delay={delay + 9} />
       <div
         style={{
           fontFamily: sans,
@@ -826,7 +825,7 @@ const ItemMenu: React.FC<{ prod: Producto; delay: number }> = ({
 const EscenaMenu: React.FC<{ p: Props }> = ({ p }) => {
   const titulo = useSpring(4, 12, 140);
   return (
-    <Escena dur={durMenu(p)}>
+    <Escena dur={durMenu()}>
       <AbsoluteFill
         style={{
           alignItems: "center",
@@ -869,7 +868,7 @@ const EscenaMenu: React.FC<{ p: Props }> = ({ p }) => {
           <ItemMenu
             key={prod.nombre}
             prod={prod}
-            delay={MENU_BASE - 30 + i * POR_PRODUCTO}
+            delay={MENU_BASE - 18 + i * porProducto(p)}
           />
         ))}
       </AbsoluteFill>
@@ -879,14 +878,14 @@ const EscenaMenu: React.FC<{ p: Props }> = ({ p }) => {
 
 const EscenaDelivery: React.FC<{ p: Props }> = ({ p }) => {
   const frame = useCurrentFrame();
-  const moto = interpolate(frame, [0, 30], [1300, 0], {
+  const moto = interpolate(frame, [0, 20], [1300, 0], {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
   const salto = Math.abs(Math.sin(frame / 3.5)) * 8;
-  const titulo = useSpring(18, 11, 150);
-  const sub = useSpring(30, 11, 150);
-  const nota = useFade(48);
+  const titulo = useSpring(10, 11, 160);
+  const sub = useSpring(18, 11, 160);
+  const nota = useFade(28, 14);
   return (
     <Escena dur={DELIVERY}>
       <AbsoluteFill
@@ -928,7 +927,7 @@ const EscenaDelivery: React.FC<{ p: Props }> = ({ p }) => {
           sin cargo
         </div>
         <div style={{ marginTop: 50, opacity: nota }}>
-          <Divisor delay={44} ancho={700} />
+          <Divisor delay={26} ancho={700} />
         </div>
         <div
           style={{
@@ -951,11 +950,11 @@ const EscenaDelivery: React.FC<{ p: Props }> = ({ p }) => {
 
 const EscenaCierre: React.FC<{ p: Props }> = ({ p }) => {
   const frame = useCurrentFrame();
-  const boton = useSpring(70, 10, 160);
+  const boton = useSpring(42, 10, 170);
   const pulso =
-    frame > 90 ? 1 + Math.max(0, Math.sin((frame - 90) / 6)) * 0.04 : 1;
-  const info = useFade(88);
-  const fiestas = useSpring(105, 12, 120);
+    frame > 58 ? 1 + Math.max(0, Math.sin((frame - 58) / 5)) * 0.04 : 1;
+  const info = useFade(55, 14);
+  const fiestas = useSpring(66, 12, 140);
   return (
     <Escena dur={CIERRE + 14}>
       <Logo p={p} delay={0} cy={700} R={400} />
@@ -1056,7 +1055,7 @@ export const ComidasAlejandra: React.FC<Props> = (p) => {
       <Sequence {...seq(INTRO)} name="Intro">
         <EscenaIntro p={p} />
       </Sequence>
-      <Sequence {...seq(durMenu(p))} name="Menú de hoy">
+      <Sequence {...seq(durMenu())} name="Menú de hoy">
         <EscenaMenu p={p} />
       </Sequence>
       <Sequence {...seq(DELIVERY)} name="Delivery">
@@ -1066,11 +1065,11 @@ export const ComidasAlejandra: React.FC<Props> = (p) => {
         <EscenaCierre p={p} />
       </Sequence>
       <Audio
-        src={staticFile("musica-navidad.wav")}
+        src={staticFile("musica-deck-the-halls.wav")}
         volume={(f) =>
           interpolate(
             f,
-            [0, 8, durationInFrames - 40, durationInFrames - 2],
+            [0, 4, durationInFrames - 24, durationInFrames - 1],
             [0, 0.9, 0.9, 0],
             {
               extrapolateLeft: "clamp",
