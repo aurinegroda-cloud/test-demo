@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1a1340">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Sabiondo: el juego de preguntas para jugar con amigos desde el celular.">
+  <title>Sabiondo · Trivia con amigos</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- INICIO -->
+    <section class="screen active" id="s-home">
+      <header class="home-head">
+        <button class="profile-chip" id="btn-profile" aria-label="Editar perfil">
+          <span class="avatar" id="home-avatar">🦊</span>
+          <span id="home-name">Jugador</span>
+          <span class="edit">✏️</span>
+        </button>
+        <button class="icon-btn" id="btn-sound" aria-label="Sonido">🔊</button>
+      </header>
+      <div class="logo">
+        <div class="logo-mark">🧠</div>
+        <h1>Sabiondo</h1>
+        <p>Gira la ruleta. Responde. Gana.</p>
+      </div>
+      <nav class="menu">
+        <button class="btn big primary" id="btn-quick"><span>🌐</span>Partida rápida online</button>
+        <button class="btn big green" id="btn-create"><span>➕</span>Crear sala con amigos</button>
+        <div class="row">
+          <button class="btn mid blue" id="btn-join"><span>🔑</span>Tengo un código</button>
+          <button class="btn mid purple" id="btn-scan"><span>📷</span>Escanear QR</button>
+        </div>
+        <button class="btn big orange" id="btn-practice"><span>🎯</span>Práctica en solitario</button>
+      </nav>
+      <footer class="home-foot" id="home-foot">13 categorías</footer>
+    </section>
+
+    <!-- PERFIL -->
+    <section class="screen" id="s-profile">
+      <div class="panel">
+        <h2>¿Cómo te llamas?</h2>
+        <input id="in-name" maxlength="16" placeholder="Tu nombre" autocomplete="nickname">
+        <h3>Elige tu avatar</h3>
+        <div class="avatar-grid" id="avatar-grid"></div>
+        <button class="btn big primary" id="btn-profile-ok">¡Listo!</button>
+      </div>
+    </section>
+
+    <!-- UNIRSE CON CÓDIGO -->
+    <section class="screen" id="s-join">
+      <button class="back" data-go="home">← Volver</button>
+      <div class="panel">
+        <h2>Unirse a una sala</h2>
+        <p class="muted">Pide el código a quien creó la sala.</p>
+        <input id="in-code" class="code-input" maxlength="5" placeholder="ABCDE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <button class="btn big green" id="btn-join-ok">Entrar</button>
+      </div>
+    </section>
+
+    <!-- ESCANEAR QR -->
+    <section class="screen" id="s-scan">
+      <button class="back" id="btn-scan-back">← Volver</button>
+      <div class="panel">
+        <h2>Escanea el QR de la sala</h2>
+        <div class="scan-box"><video id="scan-video" playsinline muted></video><div class="scan-frame"></div></div>
+        <p class="muted" id="scan-msg">Apunta la cámara al código QR del anfitrión.</p>
+      </div>
+    </section>
+
+    <!-- SALA / LOBBY -->
+    <section class="screen" id="s-lobby">
+      <button class="back" id="btn-leave">← Salir</button>
+      <div class="lobby-invite" id="lobby-invite">
+        <div class="qr-wrap"><img id="lobby-qr" alt="Código QR de la sala"></div>
+        <div class="invite-info">
+          <div class="muted small">Código de sala</div>
+          <div class="room-code" id="lobby-code">-----</div>
+          <div class="invite-btns">
+            <button class="btn tiny" id="btn-share">📤 Invitar</button>
+            <button class="btn tiny" id="btn-copy">📋 Copiar</button>
+          </div>
+        </div>
+      </div>
+      <div class="public-banner" id="public-banner">
+        <div class="searching"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div id="public-text">Buscando rivales…</div>
+      </div>
+      <div class="panel">
+        <h3>Jugadores <span class="count" id="lobby-count">0</span></h3>
+        <ul class="players" id="lobby-players"></ul>
+      </div>
+      <div class="panel" id="lobby-settings">
+        <h3>Ajustes de la partida</h3>
+        <div class="setting"><span>Rondas</span><div class="chips" id="set-rondas"></div></div>
+        <div class="setting"><span>Segundos</span><div class="chips" id="set-tiempo"></div></div>
+        <div class="setting col"><span>Categorías</span><div class="cat-toggles" id="set-cats"></div></div>
+      </div>
+      <div class="lobby-actions">
+        <p class="muted center" id="lobby-wait">Esperando a que el anfitrión empiece…</p>
+        <button class="btn mid ghost" id="btn-bot">🤖 Añadir bot</button>
+        <button class="btn big green" id="btn-start">▶ ¡Empezar!</button>
+      </div>
+    </section>
+
+    <!-- RULETA -->
+    <section class="screen" id="s-spin">
+      <div class="hud" id="spin-hud"></div>
+      <div class="round-label" id="spin-round">Ronda 1</div>
+      <div class="double-banner" id="spin-double">⭐ ¡Ronda final: puntos x2! ⭐</div>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <svg id="wheel" viewBox="-160 -160 320 320"></svg>
+      </div>
+      <div class="spin-result" id="spin-result"></div>
+      <button class="btn big primary" id="btn-spin" hidden>🎡 ¡Girar!</button>
+    </section>
+
+    <!-- PREGUNTA -->
+    <section class="screen" id="s-question">
+      <div class="q-top">
+        <span class="cat-pill" id="q-cat">🧠 Cultura</span>
+        <span class="q-round" id="q-round">1/10</span>
+      </div>
+      <div class="hud" id="q-hud"></div>
+      <div class="timer"><div class="timer-bar" id="q-timer"></div><span id="q-secs">20</span></div>
+      <div class="q-card" id="q-text">¿Pregunta?</div>
+      <div class="answers" id="q-answers"></div>
+      <div class="q-foot muted" id="q-progress"></div>
+      <div class="sheet" id="q-sheet">
+        <div class="sheet-title" id="sheet-title"></div>
+        <div class="sheet-sub" id="sheet-sub"></div>
+        <ol class="mini-rank" id="sheet-rank"></ol>
+        <button class="btn big primary" id="btn-next" hidden>Siguiente ➜</button>
+      </div>
+    </section>
+
+    <!-- FINAL MULTIJUGADOR -->
+    <section class="screen" id="s-over">
+      <h2 class="over-title">🏆 ¡Fin de la partida!</h2>
+      <div class="podium" id="podium"></div>
+      <ol class="final-rank" id="final-rank"></ol>
+      <div class="over-actions">
+        <button class="btn big green" id="btn-again">🔁 Jugar otra vez</button>
+        <p class="muted center" id="over-wait">El anfitrión puede iniciar otra partida.</p>
+        <button class="btn mid ghost" id="btn-over-home">🏠 Volver al inicio</button>
+      </div>
+    </section>
+
+    <!-- PRÁCTICA -->
+    <section class="screen" id="s-practice">
+      <button class="back" data-go="home">← Volver</button>
+      <div class="panel">
+        <h2>❤️ Supervivencia</h2>
+        <p class="muted">Gira la ruleta y responde. Tienes 3 vidas. ¿Hasta dónde llegas?</p>
+        <p class="best" id="best-survival"></p>
+        <button class="btn big orange" id="btn-survival">¡A jugar!</button>
+      </div>
+      <div class="panel">
+        <h2>📚 Entrenar una categoría</h2>
+        <p class="muted">10 preguntas seguidas de un solo tema.</p>
+        <div class="cat-grid" id="train-cats"></div>
+      </div>
+    </section>
+
+    <!-- FIN PRÁCTICA -->
+    <section class="screen" id="s-practice-over">
+      <div class="panel center">
+        <div class="big-emoji" id="po-emoji">🎉</div>
+        <h2 id="po-title">¡Bien jugado!</h2>
+        <div class="po-score" id="po-score">0</div>
+        <p class="muted" id="po-detail"></p>
+        <button class="btn big orange" id="btn-po-again">🔁 Otra vez</button>
+        <button class="btn mid ghost" id="btn-po-home">🏠 Inicio</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
